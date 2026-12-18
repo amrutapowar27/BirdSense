@@ -10,6 +10,7 @@ import soundfile as sf
 import torch
 import torch.nn.functional as F
 import torchaudio
+
 from huggingface_hub import hf_hub_download
 
 from resnet18_model import create_resnet18
@@ -25,14 +26,19 @@ ROOT = Path(__file__).resolve().parent.parent
 
 CONFIG_FILE = ROOT / "metadata_new" / "preprocessing_config.json"
 
-# Hugging Face model repository ID.
-# Example: username/BirdSense-Models
-HF_MODEL_REPO = os.environ.get("amrutapowar27/BirdSense-Models", "").strip()
+# Hugging Face model repository.
+HF_MODEL_REPO = os.environ.get(
+    "HF_MODEL_REPO",
+    "amrutapowar27/BirdSense-Models"
+).strip()
 
 
 # ============================================================
 # MODEL CONFIGURATIONS
 # ============================================================
+
+# All eight checkpoint files are stored directly in the
+# root of the Hugging Face repository.
 
 MODEL_CONFIGS = {
 
@@ -40,48 +46,56 @@ MODEL_CONFIGS = {
         "folder": "models_resnet18",
         "checkpoint": "best_resnet18.pth",
         "architecture": "resnet18",
+        "hf_filename": "best_resnet18.pth",
     },
 
     "ResNet-34": {
         "folder": "models_resnet34",
         "checkpoint": "best_resnet34.pth",
         "architecture": "resnet34",
+        "hf_filename": "best_resnet34.pth",
     },
 
     "ResNet-34 with Data Augmentation": {
         "folder": "models_resnet34_aug",
         "checkpoint": "best_resnet34.pth",
         "architecture": "resnet34",
+        "hf_filename": "best_resnet34_aug.pth",
     },
 
     "Fine-Tuned ResNet-34": {
         "folder": "models_resnet34_finetune",
         "checkpoint": "best_resnet34.pth",
         "architecture": "resnet34",
+        "hf_filename": "best_resnet34_finetune.pth",
     },
 
     "Fine-Tuned ResNet-34 with Data Augmentation": {
         "folder": "models_resnet34_finetune_aug",
         "checkpoint": "best_resnet34.pth",
         "architecture": "resnet34",
+        "hf_filename": "best_resnet34_finetune_aug.pth",
     },
 
     "ImageNet-Pretrained ResNet-34": {
         "folder": "models_resnet34_transfer",
         "checkpoint": "best_resnet34_transfer.pth",
         "architecture": "transfer",
+        "hf_filename": "best_resnet34_transfer.pth",
     },
 
     "ImageNet-Pretrained ResNet-34 with SpecAugment": {
         "folder": "models_resnet34_transfer_finetune",
         "checkpoint": "best_resnet34_transfer_finetune.pth",
         "architecture": "transfer",
+        "hf_filename": "best_resnet34_transfer_finetune.pth",
     },
 
     "ImageNet-Pretrained ResNet-34 with SpecAugment and Environmental Noise Augmentation": {
         "folder": "models_resnet34_transfer_finetune_noise",
         "checkpoint": "best_resnet34_transfer_finetune_noise.pth",
         "architecture": "transfer",
+        "hf_filename": "best_resnet34_transfer_finetune_noise.pth",
     },
 }
 
@@ -148,7 +162,7 @@ class BirdSoundInference:
             ROOT / settings["folder"] / settings["checkpoint"]
         )
 
-        # First: use the local checkpoint if it exists.
+        # First: use the local checkpoint if available.
         if local_checkpoint.exists():
 
             checkpoint_path = local_checkpoint
@@ -157,24 +171,19 @@ class BirdSoundInference:
                 f"Loading local checkpoint: {checkpoint_path}"
             )
 
-        # Otherwise: download from Hugging Face.
+        # Otherwise: download the checkpoint from Hugging Face.
         else:
 
             if not HF_MODEL_REPO:
-
                 raise RuntimeError(
-                    f"Checkpoint for '{model_name}' was not found locally.\n"
-                    "The HF_MODEL_REPO environment variable is not configured.\n"
-                    "Configure it with your Hugging Face repository ID."
+                    "Hugging Face model repository is not configured."
                 )
 
-            checkpoint_filename = (
-                f"{settings['folder']}/{settings['checkpoint']}"
-            )
+            checkpoint_filename = settings["hf_filename"]
 
             print(
-                f"Downloading checkpoint from Hugging Face: "
-                f"{checkpoint_filename}"
+                "Downloading checkpoint from Hugging Face: "
+                f"{HF_MODEL_REPO}/{checkpoint_filename}"
             )
 
             checkpoint_path = hf_hub_download(
@@ -183,7 +192,10 @@ class BirdSoundInference:
                 repo_type="model",
             )
 
-        # Load checkpoint on CPU before moving model to device.
+        # ----------------------------------------------------
+        # LOAD CHECKPOINT
+        # ----------------------------------------------------
+
         checkpoint = torch.load(
             checkpoint_path,
             map_location="cpu",
