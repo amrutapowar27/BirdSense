@@ -1,0 +1,38 @@
+﻿{
+    "sample_rate": 32000,
+    "channels": 1,
+    "segment_duration_sec": 5,
+    "segment_samples": 160000,
+    "segmentation": "non_overlapping",
+    "final_remainder": "right_zero_pad",
+    "short_recordings": "right_zero_pad",
+    "n_fft": 1024,
+    "win_length": 1024,
+    "hop_length": 320,
+    "n_mels": 128,
+    "f_min": 0,
+    "f_max": 16000,
+    "mel_power": 2.0,
+    "center": true,
+    "expected_frames": 501,
+    "features": [
+        "log_mel",
+        "pcen"
+    ],
+    "log_mel": {
+        "formula": "natural_log",
+        "epsilon": 1e-6
+    },
+    "pcen": {
+        "gain": 0.98,
+        "bias": 2.0,
+        "power": 0.5,
+        "time_constant": 0.4,
+        "eps": 1e-6,
+        "max_size": 1,
+        "b": null
+    },
+    "feature_shape": [2, 128, 501],
+    "random_seed": 42,
+    "normalization": "training_split_statistics_only"
+}

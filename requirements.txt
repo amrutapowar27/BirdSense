@@ -1,0 +1,13 @@
+
+streamlit==1.66.0
+numpy==2.4.6
+pandas==3.0.6
+matplotlib==3.11.2
+librosa==0.11.0
+soundfile==0.14.0
+huggingface_hub
+
+--extra-index-url https://download.pytorch.org/whl/cpu
+torch==2.11.0+cpu
+torchaudio==2.11.0+cpu
+torchvision==0.26.0+cpu
